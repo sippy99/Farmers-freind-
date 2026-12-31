@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>नहर साथी</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b5563">
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--ink:#14282b;--canal:#0b5563;--sarson:#f2b705;--line:#cfdcd6;--danger:#a61b1b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1d20;--card:#182b2f;--ink:#e8f1ee;--line:#31494d;--danger:#ff7b7b;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,"Noto Sans Devanagari",sans-serif;padding-bottom:92px}
+header{background:var(--canal);color:#fff;padding:16px;border-bottom:6px solid var(--sarson)}
+header h1{margin:0;font-size:1.65rem}
+.sub{font-size:.92rem;opacity:.92}
+main{max-width:580px;margin:auto;padding:12px}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:1.12rem}
+label{display:block;margin-top:8px;font-size:.95rem}
+input,select,button,textarea{font:inherit;width:100%;padding:11px;margin-top:4px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{background:var(--canal);color:#fff;font-weight:600;border:0;margin-top:10px;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:var(--danger);color:#fff}
+button.del{width:auto;padding:4px 10px;margin:0 0 0 8px;background:var(--danger);font-size:.82rem}
+output{display:block;margin-top:10px;font-weight:600;white-space:pre-line}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{font-size:1.25rem;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:10}
+nav button{margin:0;border-radius:0;background:none;color:var(--ink);padding:12px 2px;font-size:.8rem}
+nav button.on{background:var(--sarson);color:#14282b}
+li{margin-bottom:8px}a{color:inherit}small{opacity:.8}
+</style></head><body>
+<header>
+  <h1>नहर साथी</h1>
+  <div class="sub" id="greeting">पानी, मिट्टी, फसल और पैसे का हिसाब</div>
+</header>
+<main>
+
+<section id="water" class="on">
+<form class="box" data-f="turn"><h2>पानी की बारी</h2>
+<label>अगली बारी<input type="datetime-local" name="when" required></label>
+<label>कितने दिन बाद दोबारा<input type="number" name="gap" value="17" min="1" required></label>
+<button>फ़ोन कैलेंडर में अलार्म जोड़ें</button><output></output></form>
+
+<form class="box" data-f="diggi"><h2>डिग्गी का पानी</h2>
+<label>लंबाई (मीटर)<input type="number" step="any" min="0" name="l" required></label>
+<label>चौड़ाई (मीटर)<input type="number" step="any" min="0" name="w" required></label>
+<label>पानी की गहराई (मीटर)<input type="number" step="any" min="0" name="d" required></label>
+<label>एक सिंचाई (सेमी)<input type="number" name="cm" value="6" min="1" required></label>
+<button>हिसाब लगाएँ</button><output></output></form>
+
+<form class="box" data-f="field"><h2>पहले किस खेत को पानी?</h2>
+<label>खेत का नाम<input name="n" required></label>
+<label>फसल<select name="c">
+<option>गेहूँ</option><option>सरसों</option><option>कपास</option><option>नरमा</option>
+<option>ग्वार</option><option>मूँग</option><option>चना</option><option>जौ</option>
+</select></label>
+<label>बुवाई की तारीख<input type="date" name="s" required></label>
+<button>खेत जोड़ें</button></form>
+<div class="box"><h2>खेतों की प्राथमिकता</h2><ol id="fields"></ol></div>
+
+<form class="box" data-f="miss"><h2>छूटी या कम बारी</h2>
+<label>क्या हुआ<input name="t" required></label><button>दर्ज करें</button></form>
+<div class="box"><h2>छूटी/कम बारी का रिकॉर्ड</h2><ul id="misses"></ul></div>
+</section>
+
+<section id="crop">
+<form class="box" data-f="soil"><h2>मिट्टी pH और EC जाँच (लॉग + सलाह)</h2>
+<label>मिट्टी pH (अनुमानित या लैब)<input type="number" step="0.1" min="0" max="14" name="ph" placeholder="जैसे 7.8" required></label>
+<label>EC (dS/m, वैकल्पिक)<input type="number" step="0.01" min="0" name="ec" placeholder="जैसे 1.2"></label>
+<button>स्थिति देखें व सेव करें</button><output id="soilOut"></output></form>
+
+<form class="box" data-f="pbw"><h2>गुलाबी सुंडी जाँच</h2>
+<label>जाँचे गए टिंडे<input type="number" name="all" value="20" min="1" required></label>
+<label>सुंडी वाले टिंडे<input type="number" name="bad" min="0" required></label>
+<button>जाँचें</button><output></output></form>
+
+<form class="box" data-f="gall"><h2>जड़-गाँठ (निमेटोड) स्कोर</h2>
+<label>एक जड़ पर गाँठें<input type="number" name="g" min="0" required></label>
+<button>स्कोर देखें</button><output></output></form>
+
+<form class="box" data-f="spray"><h2>दवा की मात्रा</h2>
+<label>लेबल की मात्रा (ml या g प्रति एकड़)<input type="number" step="any" min="0" name="dose" required></label>
+<label>पानी (लीटर प्रति एकड़)<input type="number" name="water" value="200" min="1" required></label>
+<label>टंकी (लीटर)<input type="number" name="tank" value="15" min="1" required></label>
+<button>हिसाब लगाएँ</button><output></output></form>
+
+<div class="box"><h2>लक्षण पहचान</h2><ul>
+<li>गुलाब जैसा बंद फूल: गुलाबी सुंडी</li><li>पत्तियाँ मुड़ें, नसें मोटी: कपास पत्ती मरोड़ रोग</li>
+<li>गेहूँ पर पीली धारियाँ: पीला रतुआ</li><li>सरसों पर झुंड में छोटे कीट: चेपा (माहू)</li><li>जड़ों पर गाँठें, पौधा बौना: जड़-गाँठ निमेटोड</li></ul>
+पक्की पहचान के लिए कृषि विशेषज्ञ या KVK से पूछें। किसान कॉल सेंटर: <a href="tel:18001801551">1800-180-1551</a></div>
+</section>
+
+<section id="weather">
+<div class="box"><h2>मौसम चेतावनी</h2><select id="city">
+<option value="29.58,74.33">हनुमानगढ़</option><option value="29.90,73.88">श्रीगंगानगर</option><option value="28.02,73.31">बीकानेर</option></select>
+<button id="wx">3 दिन का मौसम देखें</button>
+<small id="wxMeta"></small>
+<output id="wxo"></output></div>
+</section>
+
+<section id="money">
+<div class="box row"><div><small>कुल बचत (खर्च-कमाई)</small><div class="kpi" id="total">₹0</div></div><button class="del" id="clearCash">साफ़</button></div>
+
+<form class="box" data-f="cash"><h2>खर्च और कमाई</h2>
+<label>विवरण<input name="t" required></label><label>रुपये<input type="number" name="a" min="0" required></label>
+<label>प्रकार<select name="k"><option value="-1">खर्च</option><option value="1">कमाई</option></select></label>
+<button>जोड़ें</button></form>
+
+<form class="box" data-f="profit"><h2>प्रति पक्का बीघा शुद्ध लाभ</h2>
+<label>पक्का बीघा<input type="number" step="any" min="0.1" name="bigha" id="profitBigha" value="1" required></label>
+<label>कुल लागत (बीज, खाद, स्प्रे, भाड़ा ₹)<input type="number" min="0" name="cost" required></label>
+<label>कुल बिक्री (₹)<input type="number" min="0" name="income" required></label>
+<button>हिसाब लगाएँ</button><output></output></form>
+
+<form class="box" data-f="mandi"><h2>किस मंडी में फ़ायदा?</h2>
+<label>माल (क्विंटल)<input type="number" step="any" min="0" name="q" required></label>
+<label>मंडी 1: भाव<input type="number" min="0" name="p1" required></label><label>मंडी 1: कुल भाड़ा<input type="number" min="0" name="r1" required></label>
+<label>मंडी 2: भाव<input type="number" min="0" name="p2" required></label><label>मंडी 2: कुल भाड़ा<input type="number" min="0" name="r2" required></label>
+<button>तुलना करें</button><output></output></form>
+
+<div class="box"><h2>सरकारी योजनाएँ</h2><ul>
+<li><a href="https://pmkisan.gov.in" target="_blank" rel="noopener">पीएम किसान</a></li>
+<li><a href="https://pmfby.gov.in" target="_blank" rel="noopener">फसल बीमा</a></li>
+<li><a href="https://rajkisan.rajasthan.gov.in" target="_blank" rel="noopener">राज किसान साथी</a></li></ul></div>
+</section>
+
+<section id="settings">
+<form class="box" data-f="profile"><h2>किसान प्रोफ़ाइल और भाषा सेटअप</h2>
+<label>किसान का नाम<input name="name" id="pName" placeholder="जैसे राम सिंह"></label>
+<label>गाँव / शहर<input name="village" id="pVillage" placeholder="जैसे भादरा, हनुमानगढ़"></label>
+<label>कुल पक्का बीघा<input type="number" step="any" min="0" name="bigha" id="pBigha" placeholder="जैसे 10"></label>
+<label>भाषा<select name="lang" id="pLang">
+  <option value="hi">हिन्दी (Hindi)</option>
+  <option value="en">English (बुनियादी)</option>
+</select></label>
+<button>प्रोफ़ाइल सेव करें</button><output id="pOut"></output></form>
+
+<div class="box"><h2>बैकअप और शेयर</h2>
+<div class="row2">
+<button class="sec" id="exportJson">JSON बैकअप डाउनलोड</button>
+<label class="sec" style="text-align:center;margin-top:10px;cursor:pointer;padding:11px;border-radius:8px">JSON रिस्टोर<input type="file" id="importJson" accept="application/json" hidden></label>
+</div>
+<button id="share">रिकॉर्ड WhatsApp पर भेजें</button>
+</div>
+
+<div class="box"><h2>ऐप इंस्टॉल व रीसेट</h2>
+<button class="sec" id="installBtn" style="display:none">होम स्क्रीन पर ऐप जोड़ें</button>
+<small>सभी रिकॉर्ड केवल आपके फ़ोन में ही सुरक्षित रहते हैं।</small>
+<button class="danger" id="resetAll">पूरा डेटा रीसेट करें</button>
+</div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-t="water">पानी</button>
+  <button data-t="crop">फसल</button>
+  <button data-t="weather">मौसम</button>
+  <button data-t="money">पैसा</button>
+  <button data-t="settings">सेटिंग्स</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s), all=s=>document.querySelectorAll(s);
+let db={profile:{name:'',village:'',bigha:'',lang:'hi'},fields:[],miss:[],cash:[],soil:null,wxCache:null};
+try{
+  const raw=JSON.parse(localStorage.nahar||'{}');
+  db={...db,...raw,profile:{...db.profile,...(raw.profile||{})}};
+}catch(e){}
+const save=()=>{try{localStorage.nahar=JSON.stringify(db)}catch(e){alert('सेव नहीं हुआ')}};
+const say=t=>{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=db.profile.lang==='en'?'en-IN':'hi-IN';speechSynthesis.speak(u)}};
+
+const stages={
+  'गेहूँ':[22,43,63,83,103],'सरसों':[33,65],'कपास':[45,70,100],'नरमा':[45,70,100],
+  'ग्वार':[25,45],'मूँग':[22,40],'चना':[35,65],'जौ':[25,50]
+};
+
+function delItem(list,idx){db[list].splice(idx,1);save();draw()}
+
+function draw(){
+  const p=db.profile||{};
+  $('#pName').value=p.name||'';
+  $('#pVillage').value=p.village||'';
+  $('#pBigha').value=p.bigha||'';
+  $('#pLang').value=p.lang||'hi';
+  if(p.bigha && !$('#profitBigha').dataset.touched) $('#profitBigha').value=p.bigha;
+  $('#greeting').textContent=p.name?`${p.name}${p.village?' • '+p.village:''}`:'पानी, मिट्टी, फसल और पैसे का हिसाब';
+
+  const fList=$('#fields'); fList.textContent='';
+  if(!db.fields.length){fList.textContent='अभी कोई खेत नहीं। ऊपर से जोड़ें।'}
+  else{
+    const now=Date.now();
+    const rows=db.fields.map((f,idx)=>{
+      const age=Math.floor((now-new Date(f.s+'T00:00:00').getTime())/864e5);
+      if(age<0)return{...f,idx,age,left:-999,future:true};
+      const st=stages[f.c]||[30,60];
+      const next=st.find(d=>d>=age);
+      return{...f,idx,age,left:next===undefined?999:next-age,future:false};
+    }).sort((a,b)=>(a.future?999:a.left)-(b.future?999:b.left));
+    rows.forEach(r=>{
+      const li=document.createElement('li');
+      const status=r.future?'भविष्य की बुवाई तारीख':r.left===999?'मुख्य अवस्थाएँ पूरी':r.left<=5?'अभी पानी की ज़रूरी अवस्था':`${r.left} दिन में अगली अवस्था`;
+      li.innerHTML=`<span>${r.n} (${r.c}, ${r.age} दिन): <b>${status}</b></span>`;
+      const btn=document.createElement('button');btn.className='del';btn.textContent='हटाएँ';btn.onclick=()=>delItem('fields',r.idx);
+      li.appendChild(btn);fList.appendChild(li);
+    });
+  }
+
+  const mList=$('#misses'); mList.textContent='';
+  if(!db.miss.length){mList.textContent='कोई छूटी बारी दर्ज नहीं है।'}
+  else db.miss.forEach((m,idx)=>{
+    const li=document.createElement('li');
+    li.textContent=`${m.d}: ${m.t} `;
+    const btn=document.createElement('button');btn.className='del';btn.textContent='हटाएँ';btn.onclick=()=>delItem('miss',idx);
+    li.appendChild(btn);mList.appendChild(li);
+  });
+
+  const net=db.cash.reduce((s,c)=>s+c.a*c.k,0);
+  $('#total').textContent=(net<0?'-₹':'₹')+Math.abs(net);
+
+  if(db.soil){
+    $('#soilOut').textContent=soilMsg(db.soil.ph,db.soil.ec);
+  }
+  if(db.wxCache){
+    $('#wxMeta').textContent='आख़िरी अपडेट (ऑफ़लाइन कैश): '+db.wxCache.at;
+    $('#wxo').textContent=db.wxCache.text;
+  }
+}
+
+$('#profitBigha').addEventListener('input',e=>{e.target.dataset.touched='1'});
+
+function soilMsg(ph,ec){
+  let pTxt=ph<6.5?'अम्लीय (Acidic) — लैब जांच से चूना/सुधार पूछें।':ph<=8.2?'सामान्य (Neutral/अनुकूल) — संतुलित पोषण रखें।':'क्षारीय/उच्च pH — जिप्सम, हरी खाद व लैब जांच कराएँ।';
+  let eTxt='';
+  if(ec!==null && ec!=='' && !Number.isNaN(+ec)){
+    const v=+ec;
+    eTxt='\nEC: '+(v<1?'सामान्य लवणता':v<2?'हल्की लवणता — जल निकासी/लीचिंग ध्यान दें':'अधिक लवणता — सिंचाई पानी व मिट्टी की लैब जांच ज़रूरी।');
+  }
+  return `pH ${ph}: ${pTxt}${eTxt}\n(नोट: यह प्रारंभिक मार्गदर्शन है, खाद/सुधार से पहले मृदा परीक्षण लैब से पुष्टि करें।)`;
+}
+
+function ics(when,gap){
+  const f=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,''), s=new Date(when);
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nahar//saathi//HI','BEGIN:VEVENT','UID:'+Date.now()+'@nahar','DTSTAMP:'+f(new Date()),'DTSTART:'+f(s),'DURATION:PT1H','RRULE:FREQ=DAILY;INTERVAL='+gap+';COUNT=10','SUMMARY:पानी की बारी','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:पानी की बारी','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const url=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));
+  const a=document.createElement('a');a.href=url;a.download='baari.ics';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+const act={
+  turn:v=>{ics(v.when,v.gap);return'baari.ics डाउनलोड हो गई। कैलेंडर में खोलें।'},
+  diggi:v=>{const m=v.l*v.w*v.d,ha=m*0.7/(v.cm*100);return`पानी: ${m.toFixed(0)} घन मीटर\nलगभग ${ha.toFixed(2)} हेक्टेयर (${(ha*10000/2529).toFixed(1)} पक्का बीघा) की सिंचाई\n(70% पानी खेत तक पहुँचना माना है)`},
+  field:v=>{db.fields.push(v);save();draw();return null},
+  miss:v=>{db.miss.push({...v,d:new Date().toLocaleDateString('hi-IN')});save();draw();return null},
+  soil:v=>{db.soil={ph:+v.ph,ec:v.ec===''?null:+v.ec};save();draw();return soilMsg(db.soil.ph,db.soil.ec)},
+  pbw:v=>{const p=v.bad/v.all*100;if(p>100)return'संख्या जाँचें';return`${p.toFixed(0)}% नुकसान। `+(p>=5?'आर्थिक सीमा पर या ऊपर। कृषि विशेषज्ञ से छिड़काव की सलाह लें।':'सीमा से नीचे। निगरानी जारी रखें।')},
+  gall:v=>{const g=+v.g,s=g==0?0:g<=2?1:g<=10?2:g<=30?3:g<=100?4:5;return`रूट-गाल इंडेक्स: ${s} / 5`},
+  spray:v=>`हर टंकी में ${(v.dose*v.tank/v.water).toFixed(1)} ml/g\nएक एकड़ में ${Math.ceil(v.water/v.tank)} टंकी (आख़िरी आधी हो सकती है)`,
+  cash:v=>{db.cash.push({t:v.t,a:+v.a,k:+v.k});save();draw();return null},
+  profit:v=>{const net=v.income-v.cost,per=net/v.bigha;return`कुल शुद्ध लाभ: ₹${net.toFixed(0)}\nप्रति पक्का बीघा शुद्ध लाभ: ₹${per.toFixed(0)}`},
+  mandi:v=>{const a=v.q*v.p1-v.r1,b=v.q*v.p2-v.r2;return a===b?'दोनों बराबर':`मंडी ${a>b?1:2} में ₹${Math.abs(a-b).toFixed(0)} ज़्यादा बचेंगे`},
+  profile:v=>{db.profile={name:v.name.trim(),village:v.village.trim(),bigha:v.bigha,lang:v.lang};save();draw();return'प्रोफ़ाइल सेव हो गई।'}
+};
+
+all('form').forEach(f=>f.onsubmit=e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(f));
+  const out=act[f.dataset.f](data);
+  const el=f.querySelector('output');
+  if(out){if(el)el.textContent=out;say(out)}
+  if(['field','miss','cash'].includes(f.dataset.f))f.reset();
+});
+
+all('nav button').forEach(b=>b.onclick=()=>{
+  all('nav button,section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$('#'+b.dataset.t).classList.add('on');
+});
+
+$('#clearCash').onclick=()=>{if(confirm('खर्च-कमाई का पूरा हिसाब हटाएँ?')){db.cash=[];save();draw()}};
+
+$('#resetAll').onclick=()=>{
+  if(confirm('क्या आप सच में पूरा डेटा (प्रोफ़ाइल, खेत, बारी, हिसाब) हटाना चाहते हैं?')){
+    localStorage.removeItem('nahar');
+    db={profile:{name:'',village:'',bigha:'',lang:'hi'},fields:[],miss:[],cash:[],soil:null,wxCache:null};
+    draw();
+    alert('पूरा डेटा रीसेट हो गया।');
+  }
+};
+
+$('#wx').onclick=async()=>{
+  const o=$('#wxo'),[la,lo]=$('#city').value.split(',');o.textContent='लोड हो रहा है...';
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=Asia%2FKolkata&forecast_days=3`);
+    if(!r.ok)throw 0;
+    const d=(await r.json()).daily;
+    const text=d.time.map((t,i)=>{
+      const hi=d.temperature_2m_max[i],lw=d.temperature_2m_min[i],rn=d.precipitation_sum[i],w=d.wind_speed_10m_max[i];
+      const warn=[lw<=4&&'पाले का ख़तरा',hi>=42&&'लू का ख़तरा',rn>=5&&'बारिश: सिंचाई और छिड़काव टालें',w>=25&&'तेज़ हवा: छिड़काव न करें'].filter(Boolean);
+      return`${t}: ${lw}° से ${hi}°, बारिश ${rn} mm\n${warn.join(', ')||'कोई बड़ी चेतावनी नहीं'}`;
+    }).join('\n\n');
+    db.wxCache={at:new Date().toLocaleString('hi-IN'),text};save();draw();
+  }catch(e){
+    if(db.wxCache)draw();
+    else o.textContent='मौसम नहीं मिला। इंटरनेट जाँचकर दोबारा दबाएँ।';
+  }
+};
+
+$('#exportJson').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='nahar-saathi-backup.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+
+$('#importJson').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    db={...db,...parsed,profile:{...db.profile,...(parsed.profile||{})}};save();draw();alert('बैकअप रिस्टोर हो गया।');
+  }catch(err){alert('मान्य JSON फ़ाइल चुनें।')}
+  e.target.value='';
+};
+
+$('#share').onclick=()=>{
+  const net=db.cash.reduce((s,c)=>s+c.a*c.k,0);
+  const p=db.profile||{};
+  const t=[
+    'नहर साथी रिकॉर्ड',
+    p.name?`किसान: ${p.name}${p.village?' ('+p.village+')':''}`:'',
+    p.bigha?`कुल ज़मीन: ${p.bigha} पक्का बीघा`:'',
+    'बचत: ₹'+net,
+    db.soil?`मिट्टी pH: ${db.soil.ph}`:'',
+    ...db.miss.map(m=>`बारी: ${m.d}: ${m.t}`),
+    ...db.cash.map(c=>`हिसाब: ${c.t}: ${c.k<0?'-':'+'}₹${c.a}`)
+  ].filter(Boolean).join('\n');
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener,noreferrer');
+};
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  const btn=$('#installBtn');btn.style.display='block';
+  btn.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;btn.style.display='none';};
+});
+
+draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
