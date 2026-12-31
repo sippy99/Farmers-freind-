@@ -1,0 +1,12 @@
+{
+  "name": "नहर साथी",
+  "short_name": "नहर साथी",
+  "description": "पानी, मिट्टी, फसल, प्रोफ़ाइल और पैसे का ऑफ़लाइन हिसाब",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f2",
+  "theme_color": "#0b5563",
+  "lang": "hi-IN",
+  "icons": []
+}
